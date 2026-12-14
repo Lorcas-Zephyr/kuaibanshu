@@ -1,7 +1,3 @@
-*.docx
-~$*
-check_*.py
-inspect_*.py
-verify_*.py
-snap.py
-
+System.Object[]
+.work/
+__pycache__/
