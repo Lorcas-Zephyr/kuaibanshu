@@ -157,9 +157,75 @@ function codes(){
     const id=i?'XA-P'+i:'XA';return `<article class="panel"><a href="${i?'map.html?p=p'+i:'index.html'}"><img src="assets/qr/${id}.png" alt="${name}二维码"><h2>${name}</h2></a><p>${id}${i?'':' · 总码'}</p><a class="out" download href="assets/qr/${id}.png">下载 PNG ↓</a></article>`;
   }).join('')}</div>`;$('#print').onclick=()=>print();
 }
+const chatRoutes={
+  listen:{href:'listen.html',label:'听快板',reply:'走，听一段陕西快板书。'},
+  learn:{href:'learn.html',label:'学快板',reply:'来，我带你从基础动作开始学。'},
+  walk:{href:'map.html',label:'走西安',reply:'走，看看西安的快板书传承点。'},
+  book:{href:'book.html',label:'约体验',reply:'好呀，选个时间来体验快板书。'},
+};
+function guessIntent(value){
+  const q=value.replace(/[\s，。！？、,.!?]/g,'');
+  if(/预约|约体验|约一下|报名|体验|参加.*(课|活动|参访)|想约|约.*(老师|课堂)/.test(q))return 'book';
+  if(/地图|路线|参访|参观|去哪里|场馆|传承点|走一走|走走|西安.*(看看|逛|玩)|易俗社|文化馆|人民剧院|剧院在哪里/.test(q))return 'walk';
+  if(/学习|初学|学快板|学.*动作|练习|练一练|跟练|持板|击板|合节奏|怎么打|教程|入门/.test(q))return 'learn';
+  if(/听快板|我想听|想听|听一段|听一听|来一段|放一段|播放|试听|唱一段/.test(q))return 'listen';
+  return '';
+}
 function digital(){
-  main.innerHTML=head('数字人小板','跟小板认识陕西快板书。')+`<div class="split">${player('assets/media/xiaoban.mp4','assets/digital-human-poster.jpg','数字人小板','assets/media/xiaoban.vtt')}<section class="panel"><h2>影像文字稿 ${proof('')}</h2><p id="speech"></p><a href="learn.html" class="btn">开始跟练 ${icon('arrow')}</a></section></div>`;
+  main.innerHTML=head('和小板聊聊','')+`<div class="companion"><section class="companion-video">
+    ${player('assets/media/xiaoban.mp4','assets/digital-human-poster.jpg','数字人小板','assets/media/xiaoban.vtt')}
+    <div class="companion-caption"><img src="assets/art/face.webp" alt=""><div><strong>小板</strong><span>陕西快板书数字人</span></div></div>
+    <details class="transcript-fold"><summary>影像文字稿</summary><p id="speech"></p></details>
+  </section><section class="companion-chat panel" aria-label="与小板对话">
+    <header class="chat-heading"><div><span class="chat-live"></span><strong>小板</strong></div><span>听 · 学 · 走 · 约</span></header>
+    <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+    <div class="chat-suggestions" aria-label="快捷体验">${Object.entries(chatRoutes).map(([intent,item])=>`<button type="button" data-intent="${intent}">${item.label}</button>`).join('')}</div>
+    <form id="chatForm" class="chat-form"><input id="chatInput" name="message" maxlength="500" autocomplete="off" placeholder="跟小板说说你想做什么" aria-label="输入你想做什么"><button type="submit" aria-label="发送消息">${icon('arrow')}</button></form>
+  </section></div>`;
   controls();$('#speech').textContent=site.speech;
+  const messages=$('#chatMessages'),form=$('#chatForm'),input=$('#chatInput');
+  const history=[];
+  function say(content,role='assistant'){
+    const bubble=document.createElement('p');bubble.className=`chat-bubble ${role}`;bubble.textContent=content;messages.append(bubble);messages.scrollTop=messages.scrollHeight;
+  }
+  function go(intent,reply){
+    const destination=chatRoutes[intent];if(!destination)return false;
+    say(reply||destination.reply);
+    form.hidden=true;
+    window.setTimeout(()=>{location.href=destination.href;},1150);
+    return true;
+  }
+  function respond(reply,intent){
+    if(intent&&chatRoutes[intent]){go(intent,reply);return;}
+    say(reply||'想听一段快板，学个动作，走访场馆，还是约体验？');
+  }
+  function localReply(value){
+    const q=value.replace(/[\s，。！？、,.!?]/g,'');
+    if(/你好|您好|嗨|哈喽|早上好|下午好/.test(q))return '你好呀！我是小板，陪你一起听、学、走或约体验。';
+    if(/你是谁|介绍一下你|你叫什么/.test(q))return '我是小板，一个陕西快板书数字人，可以陪你听快板、学动作、看地图和约体验。';
+    if(/快板书是什么|什么是快板|介绍.*快板/.test(q))return '快板书一边说唱故事，一边用竹板击节。要不要先听一段？';
+    return '我在这儿陪你聊快板。你可以说“听一段”“教我持板”“带我看路线”或“约体验”。';
+  }
+  say('你好，我是小板。今天想听、学、走，还是约体验？');
+  all('.chat-suggestions [data-intent]').forEach(button=>button.addEventListener('click',()=>go(button.dataset.intent)));
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();const value=input.value.trim();if(!value||form.dataset.busy)return;
+    say(value,'user');history.push({role:'user',content:value});input.value='';form.dataset.busy='true';
+    const direct=guessIntent(value);
+    if(direct){delete form.dataset.busy;go(direct);return;}
+    const send=form.querySelector('button[type="submit"]');send.disabled=true;
+    try{
+      const response=await fetch(new URL('./api/chat',location.href),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-8)})});
+      if(!response.ok)throw new Error('chat unavailable');
+      const result=await response.json();const reply=String(result.reply||'').slice(0,240);history.push({role:'assistant',content:reply});respond(reply,result.intent);
+    }catch{
+      const intent=guessIntent(value);
+      if(intent)go(intent);
+      else say(localReply(value));
+    }finally{
+      delete form.dataset.busy;if(send.isConnected)send.disabled=false;if(!form.hidden)input.focus();
+    }
+  });
 }
 const currentWork=works.find(w=>w.id===params.get('w'));
 const currentSegment=currentWork?.segments.find(s=>String(s.number)===params.get('s'));

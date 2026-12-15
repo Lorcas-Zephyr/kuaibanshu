@@ -1,0 +1,22 @@
+{
+  "name": "yi-ma-chuan-qin-sheng-chat",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "lorcas.top/kuaibanshu/api/*",
+      "zone_name": "lorcas.top"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGIN": "https://lorcas.top"
+  },
+  "ratelimits": [
+    {
+      "name": "CHAT_RATE_LIMIT",
+      "namespace_id": "9121815147",
+      "simple": { "limit": 12, "period": 60 }
+    }
+  ]
+}

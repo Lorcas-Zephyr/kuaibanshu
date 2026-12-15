@@ -1,18 +1,24 @@
 # 一码传秦声
 
-面向陕西快板书的静态体验网站，包含 **听、学、走、约** 四条入口。
+面向陕西快板书的静态体验网站，包含 **听、学、走、约** 四条入口；数字人支持对话和需求识别跳转。
 
 ## 页面
 
-- `index.html`：首页与三个体验入口
+- `index.html`：首页与四个体验入口
 - `listen.html`：片段试听、红色题材筛选和外部媒体入口
 - `learn.html`、`work.html?w=wusong`、`seg.html?w=wusong&s=2`：作品目录、作品分段与可分享的分段学习页
 - `move.html?m=chi-ban`：持板、击板、合节奏三项基础动作
 - `map.html?p=p1`：四个点位、点位介绍、三条路线及四张点位二维码
 - `book.html`：填写体验预约表单
 - `records.html`：仅保存在本机浏览器的学习进度
-- `digital-human.html`：原数字人视频的网页兼容版本
+- `digital-human.html`：数字人视频与对话互动
 - `codes.html`：总二维码和四个点位二维码下载及打印
+
+## 数字人对话部署
+
+聊天界面部署在 GitHub Pages；模型请求由 `worker.mjs` 中转，API 密钥只作为 Cloudflare Worker Secret 配置，不要写入前端代码。项目包含 `/kuaibanshu/api/*` Worker 路由和限流绑定。
+
+首次启用 DeepSeek：先在 DeepSeek 控制台撤销曾经发到对话里的旧密钥并生成新密钥；本地运行 `npx wrangler login` 登录后，在项目根目录先运行 `npx wrangler deploy` 创建 Worker，再运行 `npx wrangler secret put DEEPSEEK_API_KEY`，按提示输入新密钥。Worker 绑定到网站同源的 `/kuaibanshu/api/*`。前端在 API 未连通时保留“听、学、走、约”关键词识别与跳转。
 
 ## 本地预览
 
