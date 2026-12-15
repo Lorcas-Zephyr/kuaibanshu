@@ -1,4 +1,10 @@
-System.Object[]
+*.docx
+~$*
+check_*.py
+inspect_*.py
+verify_*.py
+snap.py
+
 .work/
 __pycache__/
 .wrangler/
