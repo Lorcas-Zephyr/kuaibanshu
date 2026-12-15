@@ -33,7 +33,7 @@ async function copy(value){
   try{await navigator.clipboard.writeText(value);flash('已复制');}
   catch{window.prompt('请复制下方内容',value);}
 }
-const nav=[['index','首页'],['listen','听快板'],['learn','学快板'],['map','走西安']];
+const nav=[['index','首页'],['listen','听快板'],['learn','学快板'],['map','走西安'],['book','约体验']];
 const active = ['move','work','seg'].includes(page)?'learn':page;
 $('.topbar').innerHTML=`<div class="wrap bar"><a class="brand" href="index.html"><img src="assets/art/seal.svg" alt="">一码传秦声</a>
   <nav aria-label="主导航">${nav.map(([key,name])=>`<a href="${key}.html" ${active===key?'aria-current="page"':''}>${name}</a>`).join('')}</nav>
@@ -51,7 +51,7 @@ function resume(){
   return s?`<a class="resume" href="${url(w,s)}">${icon('replay')} 继续学《${w.name}》第 ${s.number} 段 ${icon('arrow')}</a>`:'';
 }
 function home(){
-  const entries=[['listen','听快板','30 秒选段试听'],['learn','学快板','基础动作与分段跟练'],['map','走西安','四处场馆，三条路线']];
+  const entries=[['listen','听快板','30 秒选段试听'],['learn','学快板','基础动作与分段跟练'],['map','走西安','四处场馆，三条路线'],['book','约体验','预约曲艺课堂与参访']];
   main.innerHTML=`<section class="cover"><div class="wrap stage">
     <div class="lead"><div class="kicker">陕西快板书<span></span>西安</div>
     <h1><img src="assets/art/title.webp" fetchpriority="high" alt="一码传秦声"></h1>
@@ -163,7 +163,20 @@ function digital(){
 }
 const currentWork=works.find(w=>w.id===params.get('w'));
 const currentSegment=currentWork?.segments.find(s=>String(s.number)===params.get('s'));
-({index:home,listen,learn,work:()=>workPage(currentWork),move:movement,seg:()=>segment(currentWork,currentSegment),'digital-human':digital,codes,records})[page]?.();
+({index:home,listen,learn,work:()=>workPage(currentWork),move:movement,seg:()=>segment(currentWork,currentSegment),book:appointment,'digital-human':digital,codes,records})[page]?.();
 function records(){
   main.innerHTML=head('我的学习记录','进度只保存于此浏览器，不登录、不上传。')+`<div class="panel"><h2>最近学到</h2><div id="ledger"></div></div>`;const out=$('#ledger');out.innerHTML=works.map(w=>{const n=get('where.'+w.id,0);return `<div class="ledger"><strong>《${w.name}》</strong><span>${n?`已学到第 ${n} 段 / 共 ${w.count} 段`:'还没有记录'}</span><a class="out" href="${url(w,w.segments[Math.min(Math.max(n,1),w.count)-1])}">${n?'继续学习':'从第一段开始'} ${icon('arrow')}</a></div>`}).join('')+`<p class="muted">网站只在本机记录学到的段落。传承人的学习评定在线下完成，网站不自动评分。</p>`;
+}
+
+function appointment(){
+  main.innerHTML=head('约体验','预约陕西快板书课堂与参访体验。')+`<section class="panel booking-panel"><form id="bookingForm" class="booking-form">
+    <label>单位<input name="unit" required maxlength="80" placeholder="请输入单位或团队名称"></label>
+    <label>区县<select name="district" required><option value="" disabled selected>请选择区县</option>${['新城区','碑林区','莲湖区','雁塔区','未央区','灞桥区','阎良区','临潼区','长安区','高陵区','鄠邑区','蓝田县','周至县'].map(x=>`<option>${x}</option>`).join('')}</select></label>
+    <label>人数<input name="people" required type="number" min="1" max="9999" inputmode="numeric" placeholder="请输入参加人数"></label>
+    <label>时间<input name="date" required type="date"></label>
+    <label>联系人<input name="contact" required maxlength="30" placeholder="请输入联系人姓名"></label>
+    <button class="btn booking-submit" type="submit">提交预约 ${icon('arrow')}</button>
+  </form><div class="booking-success" role="status" aria-live="polite" hidden><span class="success-mark" aria-hidden="true">✓</span><h2>提交成功</h2></div></section>`;
+  const form=$('#bookingForm');
+  form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;form.hidden=true;$('.booking-success').hidden=false;});
 }
