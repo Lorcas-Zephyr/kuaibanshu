@@ -1,6 +1,6 @@
 // 发布配置。未确认的外部媒体、机构收件链接与校对信息留空。
 const site = {
-  updated: '2026-12-14',
+  updated: '2026-12-18',
   base: 'https://lorcas.top/kuaibanshu/',
   album: '', bilibili: '', videoForm: '',
   checkedOn: '', // 仅在实际完成点位人工核对后填写 YYYY-MM-DD

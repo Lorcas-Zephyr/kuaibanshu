@@ -14,6 +14,15 @@
 - `digital-human.html`：数字人视频与对话互动
 - `codes.html`：总二维码和四个点位二维码下载及打印
 
+## 板式基因库与打板陪练
+
+- `annotate.html`：本地选择 3 段 wav/mp3、读取时长、显示波形，自动生成起音初稿；可点波形加拍、删除、用左右键以 10ms 微调，填写枚举标注、导出段 JSON / 三字段陪练模板，并与第二份标注按 ±40ms 做单调拍点匹配。
+- `practice.html`：读取 `data/templates/index.json` 与模板 JSON；可按板式/辙韵筛选、播放模板、在浏览器本地录 15–30 秒或导入录音、回放后生成报告。最近 10 次仅记在当前浏览器。
+- `report.html`：显示平均/最大拍点偏差、抖动、完整度、漏拍/多拍、逐拍偏移、下一步练习建议；可按第五章字段导出报告 JSON 或删除本机历史。
+- `studio-core.js`：浏览器本地 onset 草稿、±2 拍带宽 DTW、三项节奏指标和规则建议。练习录音不发到服务器；此功能不含登录、云存储、总分或艺术评分。
+- `data-segment.schema.json`：段 JSON Schema；`data/segments/` 为示例段数据；`data/templates/` 的每份模板只含 `id`、`title`、`beats_ms`。示例模板均 `verified: false`，其均匀拍点只为演示页面。录音分析只能产生初稿，使用前需人工校拍；并非已核验的传统板式。音频上传只留在浏览器内存，练习录音和报告保存在本机 localStorage，不向第三方发送。自动起音的2秒基准用30秒合成信号测试；检出率≥90%需用已人工标注的参考音频集单独验收。
+- 进入路径：首页“学快板”→“开始打板陪练”；团队从标注页导出模板后，放入 `data/templates/` 并更新 `index.json`，再部署静态站点。
+
 ## 数字人对话部署
 
 聊天界面部署在 GitHub Pages；模型请求由 `worker.mjs` 中转，API 密钥只作为 Cloudflare Worker Secret 配置，不要写入前端代码。项目包含 `/kuaibanshu/api/*` Worker 路由和限流绑定。

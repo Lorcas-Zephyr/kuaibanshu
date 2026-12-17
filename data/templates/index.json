@@ -1,0 +1,58 @@
+{
+  "templates": [
+    {
+      "id": "KB-001",
+      "file": "KB-001.json",
+      "title": "武松打虎",
+      "audio": "assets/media/wusong-1.mp4",
+      "duration_ms": 30000,
+      "bansi": [
+        "流水板"
+      ],
+      "zhe": "江阳辙",
+      "verified": false,
+      "qikou_beats": [
+        8,
+        18,
+        28,
+        38
+      ]
+    },
+    {
+      "id": "KB-002",
+      "file": "KB-002.json",
+      "title": "三打白骨精",
+      "audio": "assets/media/baigujing-1.mp4",
+      "duration_ms": 30000,
+      "bansi": [
+        "顶板"
+      ],
+      "zhe": "江阳辙",
+      "verified": false,
+      "qikou_beats": [
+        8,
+        18,
+        28,
+        38
+      ]
+    },
+    {
+      "id": "KB-003",
+      "file": "KB-003.json",
+      "title": "劫刑车",
+      "audio": "assets/media/jiexingche-1.mp4",
+      "duration_ms": 30000,
+      "bansi": [
+        "流水板"
+      ],
+      "zhe": "中东辙",
+      "verified": false,
+      "qikou_beats": [
+        8,
+        18,
+        28,
+        38
+      ]
+    }
+  ]
+}

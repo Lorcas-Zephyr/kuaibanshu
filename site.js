@@ -33,8 +33,8 @@ async function copy(value){
   try{await navigator.clipboard.writeText(value);flash('已复制');}
   catch{window.prompt('请复制下方内容',value);}
 }
-const nav=[['index','首页'],['listen','听快板'],['learn','学快板'],['map','走西安'],['book','约体验']];
-const active = ['move','work','seg'].includes(page)?'learn':page;
+const nav=[['index','首页'],['listen','听快板'],['learn','学快板'],['map','走西安'],['practice','打板陪练'],['book','约体验']];
+const active = ['move','work','seg','annotate'].includes(page)?'learn':page==='report'?'practice':page;
 $('.topbar').innerHTML=`<div class="wrap bar"><a class="brand" href="index.html"><img src="assets/art/seal.svg" alt="">一码传秦声</a>
   <nav aria-label="主导航">${nav.map(([key,name])=>`<a href="${key}.html" ${active===key?'aria-current="page"':''}>${name}</a>`).join('')}</nav>
   <div class="tools"><a class="avatar" href="digital-human.html"><img src="assets/art/face.webp" alt="">数字人小板</a><a href="codes.html" aria-label="查看二维码" title="查看二维码">${icon('qr')}</a></div></div>`;
@@ -118,7 +118,7 @@ function listen(){
 }
 function movementTabs(current){return `<div class="moves">${moves.map((m,i)=>`<a href="${moveUrl(m)}" ${m===current?'aria-current="page"':''}><small>${pad(i+1)}</small>${m.name}${icon('arrow')}</a>`).join('')}</div>`;}
 function learn(){
-  main.innerHTML=head('学快板','先练三个基础动作，再选一部作品逐段跟练。',`${resume()} <a class="out" href="records.html">${icon('list')} 我的学习记录</a>`)+movementTabs()+`
+  main.innerHTML=head('学快板','先练三个基础动作，再选一部作品逐段跟练。',`${resume()} <a class="out" href="records.html">${icon('list')} 我的学习记录</a> <a class="btn" href="practice.html">开始打板陪练 ${icon('arrow')}</a>`)+movementTabs()+`
     <div class="subhead"><h2>作品目录</h2><span>${works.length} 部 · ${works.reduce((a,w)=>a+w.count,0)} 段</span></div>
     <p class="muted">新编练习词与合成示范音仅供跟练。板式、辙韵与动作判据均待传承人校正。</p>
     <div class="catalog">${works.map((w,i)=>`<a class="row" href="${url(w)}"><small class="num">${pad(i+1)}</small><span class="workname"><strong>${w.name}</strong>${w.red?'<small class="red">红色题材</small>':''}</span><span>${w.difficulty} · ${w.meter} ${proof(w.reviewer)}</span><span>${w.count} 个练习段</span><time>每段 30 秒</time>${icon('arrow')}</a>`).join('')}</div>`;
