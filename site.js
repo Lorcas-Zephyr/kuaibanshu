@@ -51,24 +51,31 @@ function resume(){
   return s?`<a class="resume" href="${url(w,s)}">${icon('replay')} 继续学《${w.name}》第 ${s.number} 段 ${icon('arrow')}</a>`:'';
 }
 function home(){
-  const entries=[['listen','听快板','30 秒选段试听'],['learn','学快板','基础动作与分段跟练'],['map','走西安','四处场馆，三条路线'],['book','约体验','预约曲艺课堂与参访']];
+  const entries=[['listen','听快板','原声全曲与分段试听'],['learn','学快板','基础动作与分段跟练'],['map','走西安','四处场馆，三条路线'],['book','约体验','预约曲艺课堂与参访']];
   main.innerHTML=`<section class="cover"><div class="wrap stage">
     <div class="lead"><div class="kicker">陕西快板书<span></span>西安</div>
     <h1><img src="assets/art/title.webp" fetchpriority="high" alt="一码传秦声"></h1>
     <p>听一段快板书，跟着小板学两手。</p>
-    <div class="actions"><button id="quick" class="btn">${icon('play')} 试听《武松打虎》</button><a href="learn.html" class="btn outline">开始跟练 ${icon('arrow')}</a></div>
+    <div class="actions"><button id="quick" class="btn">${icon('play')} 试听《三打白骨精》</button><a href="learn.html" class="btn outline">开始跟练 ${icon('arrow')}</a></div>
     <div id="quick-line" hidden></div></div>
     <div class="portrait"><img src="assets/art/sun.webp" class="sun" alt=""><img class="actor" fetchpriority="high" src="assets/art/xiaoban.webp" alt="手持快板的数字人小板"></div>
     <a class="signature" href="digital-human.html">数字人<span>小板</span></a>
   </div></section>
   <div class="wrap"><div class="entries">${entries.map(([id,title,note],i)=>`<a href="${id}.html"><img class="art" src="assets/art/${id}.webp" alt=""><img class="symbol" src="assets/art/symbol${i}.webp" alt=""><h2>${title}</h2><span>${note}</span><i>${icon('arrow')}</i></a>`).join('')}</div>
   ${resume()}<a class="out home-records" href="records.html">${icon('list')} 查看本机学习记录 ${icon('arrow')}</a></div>`;
-  const audio=document.createElement('audio'),s=works[0].segments[0];audio.preload='none';audio.src=s.clip||s.video;
-  $('#quick').onclick=()=>audio.paused?play(audio):audio.pause();
-  audio.onplay=()=>{$('#quick').innerHTML=icon('pause')+' 暂停试听';$('#quick-line').hidden=false;};
-  audio.ontimeupdate=()=>{$('#quick-line').textContent=`${s.practice?'合成跟练音 · ':''}${clock(audio.currentTime)}　${s.lyrics[lineAt(s,audio.currentTime)]||''}`;if(audio.currentTime>=30&&!audio.paused){audio.pause();audio.currentTime=0;}};
-  audio.onpause=()=>{$('#quick').innerHTML=icon('play')+' 试听《武松打虎》';};
-  audio.onended=()=>$('#quick-line').hidden=true;
+  const audio=document.createElement('audio');
+  audio.preload='none';
+  audio.src='data/audio/baigujing.mp3';
+  const button=$('#quick'),line=$('#quick-line');
+  line.innerHTML='<span></span> · <a href="listen.html?r=baigujing">听完整录音 →</a>';
+  button.onclick=()=>audio.paused?play(audio):audio.pause();
+  audio.onplay=()=>{button.innerHTML=icon('pause')+' 暂停试听';line.hidden=false;};
+  audio.onpause=()=>{button.innerHTML=icon('play')+' 试听《三打白骨精》';};
+  audio.ontimeupdate=()=>{
+    line.firstElementChild.textContent=clock(audio.currentTime)+' / 00:30';
+    if(audio.currentTime>=30&&!audio.paused){audio.pause();audio.currentTime=0;}
+  };
+  window.addEventListener('pagehide',()=>audio.pause());
 }
 function lineAt(s,t){return s.cues?s.cues.findLastIndex(start=>t>=start):Math.min(s.lyrics.length-1,Math.floor(t*s.lyrics.length/s.seconds));}
 async function play(media){try{await media.play();}catch(e){if(e.name!=='AbortError')flash('无法播放，请重试或查看文字稿。');}}
@@ -94,12 +101,22 @@ function follow(media,s,limit){
     const index=lineAt(s,media.currentTime);lines.forEach((btn,i)=>btn.classList.toggle('on',i===index));
   };
 }
-function listen(){
-  main.innerHTML=head('听快板','每段 30 秒，听听句尾押的是什么韵。',`<div class="links">${external(site.album||'https://www.ximalaya.com/search/陕西快板书',site.album?'喜马拉雅专辑':'喜马拉雅搜快板')}${external(site.bilibili||'https://search.bilibili.com/all?keyword=陕西快板书%20杨锦龙',site.bilibili?'哔哩哔哩视频':'去 B 站找演出')}</div>`)+`
-  <div class="split listen"><section id="now" class="panel"></section><section><div class="tabs" id="filters"><button aria-pressed="true">全部片段</button><button aria-pressed="false">红色题材</button></div><div id="playlist"></div></section></div>`;
+async function recordingIndex(){
+  const response=await fetch('data/templates/index.json?v=audio1219');
+  if(!response.ok)throw Error('录音目录加载失败');
+  return response.json();
+}
+async function listen(){
+  main.innerHTML=head('听快板','选一首听原声，或挑一段跟着打。',`<div class="links">${external(site.album||'https://www.ximalaya.com/search/陕西快板书',site.album?'喜马拉雅专辑':'喜马拉雅搜快板')}${external(site.bilibili||'https://search.bilibili.com/all?keyword=陕西快板书%20杨锦龙',site.bilibili?'哔哩哔哩视频':'去 B 站找演出')}</div>`)+`
+  <div class="split listen"><section id="now" class="panel"></section><section><div class="tabs" id="filters"><button data-set="live" aria-pressed="true">原声录音</button><button data-set="red" aria-pressed="false">红色题材</button><button data-set="demo" aria-pressed="false">跟练示例</button></div><div id="playlist"></div></section></div>`;
   const tracks=works.flatMap(w=>w.segments.map(s=>({w,s})));
+  let releaseRecording=()=>{};
+  window.addEventListener('pagehide',event=>{if(!event.persisted)releaseRecording();});
   function choose(i,start){
+    releaseRecording();
     const {w,s}=tracks[i];$('audio')?.pause();
+    all('[data-recording]').forEach(b=>{b.setAttribute('aria-pressed','false');b.querySelector('.round').innerHTML=icon('play');});
+    if(location.protocol!=='file:')window.history.replaceState(null,'',location.pathname);
     all('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.track===i)));
     const length=Math.min(30,s.seconds);const idx=lineAt(s,length-.001)+1;
     const clip={...s,lyrics:s.lyrics.slice(0,idx),cues:s.lyrics.map((_,i)=>s.cues?.[i]??i*s.seconds/s.lyrics.length)};
@@ -110,22 +127,140 @@ function listen(){
       <a class="btn" href="${url(w,s)}">跟练这一段 ${icon('arrow')}</a><details open><summary>文字稿 · 点句回听</summary>${transcript(clip)}</details>`;
     const audio=$('audio');follow(audio,clip,length); if(start)play(audio);
   }
-  function list(red){
-    $('#playlist').innerHTML=tracks.map(({w,s},i)=>red&&!w.red?'':`<button data-track="${i}" class="row"><span class="round">${icon('play')}</span><span><strong>${w.name} · 第 ${s.number} 段</strong><small>${w.meter} · ${s.rhyme} ${proof(s.reviewer)}</small></span><time>${clock(Math.min(s.seconds,30))}</time></button>`).join('');
-    const rows=all('[data-track]');rows.forEach(b=>b.onclick=()=>{choose(+b.dataset.track,true);if(innerWidth<800)$('#now').scrollIntoView({block:'start'});});choose(+rows[0].dataset.track,false);
+  let library;
+  try{
+    library=await recordingIndex();
+  }catch{library={recordings:[],templates:[]};}
+  const recordings=library.recordings||[];
+  const chunks=rec=>library.templates.filter(c=>c.recording===rec.id);
+  const filters=all('#filters button');
+  const stamp=ms=>clock(ms/1000);
+  function selectRecording(rec,start){
+    releaseRecording();
+    $('#now audio')?.pause();
+    const parts=chunks(rec);
+    all('[data-recording]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.recording===rec.id)));
+    all('[data-track]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    $('#now').innerHTML=`<div class="song"><img src="assets/art/listen.webp" alt=""><div><h2>${text(rec.title)}</h2><p>原声录音 · ${stamp(rec.duration_ms)}</p></div></div>
+      <audio controls preload="metadata" aria-label="${text(rec.title)}原声" src="${text(rec.audio)}"></audio>
+      <p>${text(rec.summary)}</p>
+      <div class="cut-heading"><h3>分段听练</h3><button type="button" id="loopPart" aria-pressed="false">${icon('replay')} 单段循环</button></div>
+      <div class="cut-list">${parts.map(c=>`<div class="cut"><button type="button" data-start="${c.start_ms}" aria-pressed="false"><time>${stamp(c.start_ms)}</time>${text(c.label)}</button><a href="practice.html?id=${encodeURIComponent(c.id)}" aria-label="陪练第 ${c.number} 段">陪练 ${icon('arrow')}</a></div>`).join('')}</div>`;
+    const audio=$('#now audio'),rows=all('[data-start]'),loop=$('#loopPart');
+    let selected=0;
+    function highlight(i){
+      selected=i;
+      rows.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    }
+    function rememberPart(){
+      if(location.protocol==='file:')return;
+      const query=new URLSearchParams({r:rec.id,part:parts[selected].number});
+      window.history.replaceState(null,'','?'+query);
+    }
+    let version=0,pending=null;
+    const blobs=new Map(),controller=new AbortController();
+    releaseRecording=()=>{
+      version++;
+      controller.abort();
+      audio.pause();
+      for(const url of blobs.values())URL.revokeObjectURL(url);
+      releaseRecording=()=>{};
+    };
+    async function useSource(src,seconds,resume){
+      const request=++version,speed=audio.playbackRate;
+      pending=seconds;
+      let source=blobs.get(src)||src;
+      // A static server without byte ranges can expose only 0:00 as seekable.
+      // Buffer the chosen file on demand so a nonzero jump still works there.
+      const available=audio.getAttribute('src')===source&&audio.seekable.length&&
+        audio.seekable.end(audio.seekable.length-1)>=seconds;
+      if(seconds>0&&!available&&!blobs.has(src)){
+        audio.pause();
+        try{
+          const res=await fetch(src,{signal:controller.signal});
+          if(!res.ok)throw Error('audio');
+          const blob=await res.blob();
+          if(request!==version)return;
+          source=URL.createObjectURL(blob);
+          blobs.set(src,source);
+        }catch{
+          if(request!==version)return;
+          pending=null;flash('选段加载失败，请重试。');return;
+        }
+      }
+      if(audio.getAttribute('src')!==source)audio.src=source;
+      audio.currentTime=seconds;
+      audio.playbackRate=speed;
+      pending=null;
+      if(resume)play(audio);
+    }
+    rows.forEach((btn,i)=>btn.onclick=()=>{
+      highlight(i);rememberPart();
+      if(audio.loop)useSource(parts[i].audio,0,true);
+      else useSource(rec.audio,parts[i].start_ms/1000,true);
+    });
+    loop.onclick=()=>{
+      const part=parts[selected],startAt=part.start_ms/1000;
+      const resume=!audio.paused;
+      const at=pending??audio.currentTime;
+      const position=audio.loop?startAt+at:Math.max(0,at-startAt);
+      audio.loop=!audio.loop;
+      loop.setAttribute('aria-pressed',String(audio.loop));
+      rememberPart();
+      useSource(audio.loop?part.audio:rec.audio,position,resume);
+    };
+    audio.onseeking=audio.ontimeupdate=()=>{
+      if(audio.loop||pending!==null||!audio.isConnected||!audio.readyState)return;
+      const i=Math.max(0,parts.findLastIndex(p=>audio.currentTime*1000+1>=p.start_ms));
+      if(selected!==i){highlight(i);rememberPart();}
+    };
+    const update=()=>{
+      const b=$('[data-recording][aria-pressed="true"]');
+      if(b)b.querySelector('.round').innerHTML=icon(audio.paused?'play':'pause');
+    };
+    audio.onplay=audio.onpause=()=>{if(audio.isConnected)update();};
+    all('[data-recording] .round').forEach(s=>s.innerHTML=icon('play'));
+    const part=rec.id===params.get('r')&&!start?parts.findIndex(c=>c.number===Number(params.get('part'))):-1;
+    highlight(Math.max(0,part));
+    if(part>0)useSource(rec.audio,parts[part].start_ms/1000,false);
+    if(start)play(audio);
+    if(location.protocol!=='file:')window.history.replaceState(null,'','?r='+encodeURIComponent(rec.id)+(part>0?'&part='+parts[part].number:''));
   }
-  const filters=all('#filters button');filters.forEach((btn,i)=>btn.onclick=()=>{filters.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));list(i===1);});list(false);
+  function list(kind,requested){
+    const red=kind==='red',showLive=kind!=='demo',showDemo=kind!=='live';
+    filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.set===kind)));
+    const originals=showLive?recordings.filter(r=>!red||r.red):[];
+    const liveRows=originals.map(rec=>`<button data-recording="${text(rec.id)}" class="row"><span class="round">${icon('play')}</span><span><strong>${text(rec.title)}</strong><small>原声 · ${chunks(rec).length} 段</small></span><time>${stamp(rec.duration_ms)}</time></button>`).join('');
+    const demos=showDemo?tracks.map(({w,s},i)=>red&&!w.red?'':`<button data-track="${i}" class="row"><span class="round">${icon('play')}</span><span><strong>${w.name} · 第 ${s.number} 段</strong><small>示例 · ${w.meter} · ${s.rhyme} ${proof(s.reviewer)}</small></span><time>${clock(Math.min(s.seconds,30))}</time></button>`).join(''):'';
+    $('#playlist').innerHTML=liveRows+demos;
+    function showPlayer(){if(innerWidth<800)$('#now').scrollIntoView({block:'start'});}
+    all('[data-recording]').forEach((b,i)=>b.onclick=()=>{
+      const audio=$('#now audio');
+      if(b.getAttribute('aria-pressed')==='true'&&audio)audio.paused?play(audio):audio.pause();
+      else selectRecording(originals[i],true);
+      showPlayer();
+    });
+    const examples=all('[data-track]');
+    examples.forEach(b=>b.onclick=()=>{choose(+b.dataset.track,true);showPlayer();});
+    if(originals.length)selectRecording(originals.find(r=>r.id===requested)||originals[0],false);
+    else if(examples.length)choose(+examples[0].dataset.track,false);
+  }
+  filters.forEach(b=>b.onclick=()=>list(b.dataset.set));
+  if(!recordings.length)filters[0].disabled=true;
+  list(recordings.length?'live':'demo',params.get('r'));
 }
 function movementTabs(current){return `<div class="moves">${moves.map((m,i)=>`<a href="${moveUrl(m)}" ${m===current?'aria-current="page"':''}><small>${pad(i+1)}</small>${m.name}${icon('arrow')}</a>`).join('')}</div>`;}
 function learn(){
   main.innerHTML=head('学快板','先练三个基础动作，再选一部作品逐段跟练。',`${resume()} <a class="out" href="records.html">${icon('list')} 我的学习记录</a> <a class="btn" href="practice.html">开始打板陪练 ${icon('arrow')}</a>`)+movementTabs()+`
     <div class="subhead"><h2>作品目录</h2><span>${works.length} 部 · ${works.reduce((a,w)=>a+w.count,0)} 段</span></div>
+    <a class="out" href="listen.html">听原声 · 分段打板陪练 →</a>
     <p class="muted">新编练习词与合成示范音仅供跟练。板式、辙韵与动作判据均待传承人校正。</p>
     <div class="catalog">${works.map((w,i)=>`<a class="row" href="${url(w)}"><small class="num">${pad(i+1)}</small><span class="workname"><strong>${w.name}</strong>${w.red?'<small class="red">红色题材</small>':''}</span><span>${w.difficulty} · ${w.meter} ${proof(w.reviewer)}</span><span>${w.count} 个练习段</span><time>每段 30 秒</time>${icon('arrow')}</a>`).join('')}</div>`;
 }
 function workPage(w){
   if(!w)return missing('作品');const at=get('where.'+w.id);
   main.innerHTML=crumbs([['learn.html','作品目录'],['',w.name]])+head(w.name,`${w.difficulty} · ${w.meter} ${proof(w.reviewer)}　${w.count} 段练习 · 每段 30 秒${w.red?' · 红色题材':''}<br>传承人：${w.teacher||'待确认'}`,`<a class="btn" href="${url(w,w.segments[at-1]||w.segments[0])}">${w.segments[at-1]?'继续跟练':'从第一段开始'} ${icon('arrow')}</a>`)+`
+  ${w.id==='baigujing'?'<a class="out" href="listen.html?r=baigujing">听《三打白骨精》原声 →</a>':''}
   <div class="subhead"><h2>分段唱词</h2><span>${w.segments.some(s=>s.practice)?'新编跟练稿 · 待校':'点击进入跟练'}</span></div>
   ${w.segments.map(s=>`<a class="row chapter" href="${url(w,s)}"><span>第 ${s.number} 段</span><time>${clock(s.start)}–${clock(s.end)}</time><strong>${s.lyrics[0]}</strong>${at===s.number?'<small class="red">上次学到</small>':''}${icon('arrow')}</a>`).join('')}`;
 }
@@ -185,14 +320,21 @@ function digital(){
   controls();$('#speech').textContent=site.speech;
   const messages=$('#chatMessages'),form=$('#chatForm'),input=$('#chatInput');
   const history=[];
+  const tracks=recordingIndex().then(x=>x.recordings||[]).catch(()=>[]);
   function say(content,role='assistant'){
     const bubble=document.createElement('p');bubble.className=`chat-bubble ${role}`;bubble.textContent=content;messages.append(bubble);messages.scrollTop=messages.scrollHeight;
   }
   function go(intent,reply){
     const destination=chatRoutes[intent];if(!destination)return false;
-    say(reply||destination.reply);
+    if(form.hidden)return false;
     form.hidden=true;
-    window.setTimeout(()=>{location.href=destination.href;},1150);
+    const last=history.findLast(m=>m.role==='user')?.content||'';
+    const requested=intent==='listen'&&last?tracks.then(list=>list.find(r=>last.includes(r.title))):null;
+    say(reply||destination.reply);
+    window.setTimeout(async()=>{
+      const song=requested&&await Promise.race([requested,new Promise(resolve=>setTimeout(resolve,400))]);
+      location.href=destination.href+(song?'?r='+encodeURIComponent(song.id):'');
+    },1150);
     return true;
   }
   function respond(reply,intent){

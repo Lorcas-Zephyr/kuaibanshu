@@ -25,7 +25,46 @@ function signalEnergy(signal, frameSize, hop){
   }
   return result;
 }
+// Emphasize brief attacks over the sustained vowels in a spoken performance.
+// Each frame is 2 ms; the local median covers 70 ms around a candidate.
+function boardAttacks(signal,sampleRate,spacing){
+  const step=Math.max(1,Math.round(sampleRate*.002));
+  const levels=[],peaks=[];
+  for(let start=0;start<signal.length;start+=step){
+    let peak=0,at=start,power=0;
+    const end=Math.min(start+step,signal.length);
+    for(let i=Math.max(start,2);i<end;i++){
+      const v=Math.abs(signal[i]-2*signal[i-1]+signal[i-2]);
+      power+=v*v;
+      if(v>peak){peak=v;at=i;}
+    }
+    levels.push(.55*Math.sqrt(power/step)+.12*peak);
+    peaks.push(Math.round(at*1000/sampleRate));
+  }
+  const ordered=[...levels].sort((a,b)=>a-b);
+  const reference=ordered[Math.floor(ordered.length*.999)]||ordered.at(-1)||0;
+  const threshold=Math.max(1e-6,reference*.195);
+  const candidates=[];
+  for(let i=0;i<levels.length;i++){
+    if(levels[i]<threshold)continue;
+    const local=levels.slice(Math.max(0,i-17),i+18);
+    if(levels[i]<Math.max(...levels.slice(Math.max(0,i-8),i+9)))continue;
+    if(levels[i]>2.65*median(local))candidates.push(i);
+  }
+  // Suppress weaker echoes without moving the surviving beat to the start of a window.
+  const selected=[],blocked=new Uint8Array(Math.ceil(signal.length*1000/sampleRate));
+  const gap=Math.max(MIN_BEAT_GAP_MS,Math.round(spacing));
+  candidates.sort((a,b)=>levels[b]-levels[a]);
+  for(const i of candidates){
+    const ms=peaks[i];
+    if(ms>=blocked.length||blocked[ms])continue;
+    selected.push(ms);
+    blocked.fill(1,Math.max(0,ms-gap+1),ms+gap);
+  }
+  return selected.sort((a,b)=>a-b);
+}
 export function detectOnsetsFromSignal(signal,sampleRate,{minIntervalMs=MIN_BEAT_GAP_MS}={}){
+  if(sampleRate>=16000)return boardAttacks(signal,sampleRate,minIntervalMs);
   const frameSize=1024,hop=256,energy=signalEnergy(signal,frameSize,hop);
   if(energy.length<3)return [];
   const base=median(energy), spread=std(energy), threshold=Math.max(base*0.04,spread*0.32);
@@ -102,7 +141,7 @@ export function validateSegment(segment){
   need('zhe',ZHE.includes(segment?.zhe),'辙韵只能从十三辙中选择');
   need('jushi',Array.isArray(segment?.jushi)&&segment.jushi.every(x=>Number.isInteger(x.idx)&&Number.isInteger(x.start_ms)&&Number.isInteger(x.end_ms)&&x.start_ms>=0&&x.start_ms<=x.end_ms&&x.end_ms<=segment.duration_ms),'句式区间无效');
   need('qikou',Array.isArray(segment?.qikou)&&segment.qikou.every(x=>Number.isInteger(x)&&x>=0&&x<segment.beats_ms?.length),'气口必须是有效的拍点序号');
-  need('beats_ms',Array.isArray(segment?.beats_ms)&&segment.beats_ms.every(x=>Number.isInteger(x)&&x<=segment.duration_ms)&&JSON.stringify(segment.beats_ms)===JSON.stringify(cleanBeats(segment.beats_ms)),'beats_ms 必须是音频范围内、升序且间隔不小于 120ms 的整数数组');
+  need('beats_ms',Array.isArray(segment?.beats_ms)&&segment.beats_ms.length>0&&segment.beats_ms.every(x=>Number.isInteger(x)&&x<segment.duration_ms)&&JSON.stringify(segment.beats_ms)===JSON.stringify(cleanBeats(segment.beats_ms)),'beats_ms 必须是音频范围内、升序且间隔不小于 120ms 的整数数组');
   need('verified',typeof segment?.verified==='boolean','verified 必须是布尔值');
   return {valid:errors.length===0,errors};
 }
@@ -112,5 +151,5 @@ export function compareBeats(first,second,toleranceMs=40){
   const accepted=paired.filter(x=>x.deltaMs<=toleranceMs),denominator=Math.max(a.length,b.length);
   return {consistency:Number((accepted.length/Math.max(1,denominator)).toFixed(4)),matched:accepted.length,unmatchedA:alignment.missing.map(i=>({index:i,ms:a[i],otherMs:null,deltaMs:null})),unmatchedB:alignment.extra.map(i=>({index:i,ms:null,otherMs:b[i],deltaMs:null})),outsideTolerance:paired.filter(x=>x.deltaMs>toleranceMs).map(x=>({index:x.templateIndex,ms:a[x.templateIndex],otherMs:b[x.sampleIndex],deltaMs:x.deltaMs})),matches:paired};
 }
-export function formatDuration(ms){const sec=Math.max(0,Math.round(ms/1000));return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;}
+export function formatDuration(ms){const sec=Math.max(0,Math.floor(ms/1000));return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;}
 export {BANSI,ZHE,MIN_BEAT_GAP_MS,cleanBeats};

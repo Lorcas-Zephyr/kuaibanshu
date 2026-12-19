@@ -29,3 +29,23 @@ button,input,select,textarea{font:inherit;color:inherit}button,a,summary{cursor:
 @media(max-width:520px){.studio-head h1{font-size:34px}.form-grid{grid-template-columns:1fr}.metric-grid{gap:8px}.metric-card{padding:14px}.metric-card strong{font-size:23px}.metric-card small,.metric-card span{font-size:12px}.jushi-row{grid-template-columns:50px 1fr 1fr 28px}.tool-row .btn{padding:9px 11px;font-size:14px}.record-controls{gap:8px}.record-controls .btn{width:100%}.report-actions{margin-top:15px}.report-actions .btn{flex:1}.chat-form input{font-size:15px}}
 
 .wave-wrap canvas{display:block;width:100%;height:260px;max-width:100%}.annotate-workspace,.waveform-panel,.compare-panel,.studio-grid>*{min-width:0}.annotate-grid{min-width:0}@media(max-width:800px){.studio-grid,.annotate-grid,.practice-layout{min-width:0}.annotate-workspace{min-width:0}.wave-wrap{width:100%;min-width:0;overflow:hidden}}
+
+/* Original recordings and practice excerpts */
+.cut-heading,.cut,.cut a,.cut button,.part-controls{display:flex;align-items:center}
+.cut-heading,.cut,.part-controls{justify-content:space-between;gap:10px}
+.cut-heading{margin:22px 0 8px}.cut-heading h3{margin:0}
+.cut-heading button,.part-controls button{border:1px solid var(--edge);border-radius:20px;padding:5px 12px;font-size:14px;min-height:38px}
+.cut-heading [aria-pressed=true],.part-controls [aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.cut{border-top:1px solid var(--edge);min-height:49px}.cut button{gap:14px;flex:1;padding:10px 5px;text-align:left;min-height:46px}
+.cut button[aria-pressed=true],.cut button[aria-pressed=true] time{color:var(--green);font-weight:700}
+.cut time{min-width:44px}.cut a{color:var(--red);gap:4px;padding:8px 4px;white-space:nowrap}
+#quick-line a{color:var(--red);font-weight:600}.listen #filters{gap:8px}.listen #filters button{padding:8px 14px}
+.track-select{width:100%;max-width:100%;min-width:0;font-size:16px;border:1px solid #d4c8b1;border-radius:7px;padding:10px;background:#fffcf5;margin-top:14px}
+.cut-label{display:block;margin-top:16px;color:var(--muted)}.cut-label+.track-select{margin-top:4px}
+.part-controls{margin-top:15px}.part-controls button{margin-left:auto}.beat-strip i.playing{border-left:4px solid var(--green)}
+#templateList{max-height:370px;overflow:auto}.template-row strong{display:block}.template-row span{overflow:hidden}.template-row small{font-size:14px}
+#historyList{max-height:240px;overflow:auto}.practice-list,.practice-work,.studio-section-title>div{min-width:0}
+.waveform-panel .studio-section-title{flex-wrap:wrap}.waveform-panel audio{width:100%;margin-top:0}#audioTitle,#practiceTitle{overflow-wrap:anywhere;font-size:clamp(22px,2.4vw,29px)}
+.practice-player .studio-section-title{flex-wrap:wrap;gap:6px}.cut a:hover,.cut button:hover{color:var(--red)}
+@media(max-width:800px){.practice-list{display:contents}.practice-layout{gap:14px;grid-template-columns:minmax(0,1fr)}.practice-list .history-box{order:3;margin:0}.practice-list .filter-row,.practice-list .track-select,.practice-list #templateList{margin:0}.practice-list #templateList{max-height:178px}.practice-layout .practice-work{gap:14px}.practice-player .record-controls{margin-top:12px}.studio-head h1{font-size:30px}.studio-head{margin-bottom:18px}.practice-work .record-controls .btn{width:auto}.practice-list .template-row{min-height:50px;padding:6px 12px}}
+@media(max-width:520px){.listen #filters button{font-size:15px;padding:7px 10px;flex:1;white-space:nowrap}.listen #filters{gap:6px}.cut button{gap:5px;padding-inline:0}.cut a{font-size:15px}.practice-list .history-box{padding-inline:8px}.part-controls{gap:5px}.record-controls #timer{font-size:14px}.form-grid label{min-width:0}.listen .song img{width:21%}}
